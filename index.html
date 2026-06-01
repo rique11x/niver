@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convite de 15 Anos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500;600&family=Cormorant:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Canvas de partículas douradas (substitui pontinhos) -->
+<canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+<!-- Vinheta lateral -->
+<div class="fundo-neblina" aria-hidden="true"></div>
+
+<!-- Gradiente de fundo -->
+<div class="fundo-decorativo" aria-hidden="true"></div>
+
+<!-- Cantos ornamentais -->
+<svg class="canto canto--tl" aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 20 L80 20 L20 80 Z" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+  <path d="M10 10 L90 10 L10 90 Z" fill="none" stroke="#c9a84c" stroke-width="0.4" opacity="0.5"/>
+  <line x1="20" y1="20" x2="20" y2="120" stroke="#c9a84c" stroke-width="0.6"/>
+  <line x1="20" y1="20" x2="120" y2="20" stroke="#c9a84c" stroke-width="0.6"/>
+  <circle cx="20" cy="20" r="3" fill="#c9a84c"/>
+  <circle cx="70" cy="20" r="1.5" fill="#c9a84c" opacity="0.6"/>
+  <circle cx="20" cy="70" r="1.5" fill="#c9a84c" opacity="0.6"/>
+  <path d="M30 30 Q50 28 50 50" fill="none" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+</svg>
+<svg class="canto canto--tr" aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 20 L80 20 L20 80 Z" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+  <path d="M10 10 L90 10 L10 90 Z" fill="none" stroke="#c9a84c" stroke-width="0.4" opacity="0.5"/>
+  <line x1="20" y1="20" x2="20" y2="120" stroke="#c9a84c" stroke-width="0.6"/>
+  <line x1="20" y1="20" x2="120" y2="20" stroke="#c9a84c" stroke-width="0.6"/>
+  <circle cx="20" cy="20" r="3" fill="#c9a84c"/>
+</svg>
+<svg class="canto canto--bl" aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 20 L80 20 L20 80 Z" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+  <line x1="20" y1="20" x2="20" y2="120" stroke="#c9a84c" stroke-width="0.6"/>
+  <line x1="20" y1="20" x2="120" y2="20" stroke="#c9a84c" stroke-width="0.6"/>
+  <circle cx="20" cy="20" r="3" fill="#c9a84c"/>
+</svg>
+<svg class="canto canto--br" aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M20 20 L80 20 L20 80 Z" fill="none" stroke="#c9a84c" stroke-width="0.8"/>
+  <line x1="20" y1="20" x2="20" y2="120" stroke="#c9a84c" stroke-width="0.6"/>
+  <line x1="20" y1="20" x2="120" y2="20" stroke="#c9a84c" stroke-width="0.6"/>
+  <circle cx="20" cy="20" r="3" fill="#c9a84c"/>
+</svg>
+
+<!-- Linhas laterais -->
+<div class="linha-lateral linha-lateral--esq" aria-hidden="true"></div>
+<div class="linha-lateral linha-lateral--dir" aria-hidden="true"></div>
+
+<!-- PALCO PRINCIPAL -->
+<main class="palco">
+
+  <!-- Coroa SVG — sem emoji, consistente em todos os dispositivos -->
+  <svg class="coroa-topo" aria-hidden="true" viewBox="0 0 80 52" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="4,46 4,18 22,34 40,4 58,34 76,18 76,46"
+             fill="none" stroke="#c9a84c" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="3" y="44" width="74" height="5" rx="1.5" fill="#c9a84c" opacity="0.75"/>
+    <circle cx="40" cy="4"  r="3.5" fill="#c9a84c"/>
+    <circle cx="4"  cy="18" r="2.5" fill="#c9a84c"/>
+    <circle cx="76" cy="18" r="2.5" fill="#c9a84c"/>
+    <circle cx="22" cy="34" r="2"   fill="#c9a84c" opacity="0.7"/>
+    <circle cx="58" cy="34" r="2"   fill="#c9a84c" opacity="0.7"/>
+  </svg>
+
+  <!-- Cabeçalho decorativo -->
+  <header class="cabecalho-deco" aria-label="Decoração de cabeçalho">
+    <div class="linha-ouro">
+      <span></span>
+      <div class="diamante"></div>
+      <span></span>
+    </div>
+    <p class="label-topo" id="labelTopo">Você recebeu um convite especial</p>
+  </header>
+
+  <!-- Envelope + Convite -->
+  <div class="envelope-wrapper" id="envelopeWrapper" role="button"
+       tabindex="0" aria-label="Clique para abrir o convite"
+       onclick="abrirEnvelope()" onkeydown="if(event.key==='Enter')abrirEnvelope()">
+
+    <!-- CONVITE (oculto até o clique) -->
+    <article class="convite" id="convite" aria-live="polite">
+      <div class="convite-ornamento" aria-hidden="true">
+        <div class="linha"></div>
+        <svg viewBox="0 0 40 28" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="4,24 4,10 13,18 20,4 27,18 36,10 36,24" fill="none" stroke="#c9a84c" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="3" y="23" width="34" height="3" rx="1" fill="#c9a84c" opacity="0.7"/>
+          <circle cx="20" cy="4" r="2" fill="#c9a84c"/>
+          <circle cx="4"  cy="10" r="1.5" fill="#c9a84c"/>
+          <circle cx="36" cy="10" r="1.5" fill="#c9a84c"/>
+        </svg>
+        <div class="linha"></div>
+      </div>
+
+      <p class="convite-subtitulo">Com a presença de</p>
+      <h1 class="convite-nome" id="nomeAniversariante"></h1>
+      <p class="convite-quinze">celebra seus quinze anos</p>
+
+      <div class="convite-divisor" aria-hidden="true">
+        <span></span><div class="diam"></div><span></span>
+      </div>
+
+      <p class="convite-texto">
+        Sua presença nos honraria<br>
+        nesta noite inesquecível de elegância<br>
+        e celebração real.
+      </p>
+
+      <div class="convite-detalhes">
+        <div class="detalhe-item">
+          <span class="detalhe-label">Data</span>
+          <span class="detalhe-valor" id="dataEvento"></span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Horário</span>
+          <span class="detalhe-valor" id="horarioEvento"></span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Local</span>
+          <span class="detalhe-valor" id="localEvento"></span>
+        </div>
+      </div>
+
+     <button class="btn-confirmar" onclick="window.   location.href='pagina.html'">
+      Lista de Presentes
+      </button>
+
+      <p class="convite-rodape">Black tie · Convite individual e intransferível</p>
+    </article>
+
+    <!-- PEÇAS DO ENVELOPE -->
+    <div class="envelope-pecas" aria-hidden="true">
+
+     
+      <!-- ▼▼▼ TROCAR IMAGEM DO ENVELOPE AQUI ▼▼▼ -->
+      <img id="tampaSvg"
+           src="WhatsApp Image 2026-05-31 at 14.23.26 (1).png"
+           alt="Envelope azul com lacre dourado"
+           style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;">
+      <!-- ▲▲▲ FIM DA TROCA DE IMAGEM ▲▲▲ -->
+
+      <div class="base-svg" style="position:absolute;inset:0;z-index:1;"></div>
+    </div>
+
+    <!-- Hint de interação -->
+    <p class="hint-clique" id="hintClique" aria-hidden="true">Toque para abrir</p>
+
+  </div><!-- /envelope-wrapper -->
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

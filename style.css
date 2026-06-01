@@ -1,0 +1,683 @@
+/* ============================================
+   VARIÁVEIS
+============================================ */
+:root {
+  --azul-profundo:   #0a0e1a;
+  --azul-marinho:    #0d1529;
+  --azul-royal:      #0f1e42;
+  --azul-medio:      #152347;
+  --dourado-vivo:    #c9a84c;
+  --dourado-claro:   #e8d08a;
+  --dourado-escuro:  #8a6a1f;
+  --branco-perolado: #f5f0e8;
+  --branco-quente:   #ede7da;
+}
+
+/* ============================================
+   RESET E BASE
+============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--azul-profundo);
+  font-family: 'Cormorant Garamond', serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ============================================
+   MOLDURA DUPLA EXTERNA
+============================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 12px;
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  pointer-events: none;
+  z-index: 1;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 22px;
+  border: 1px solid rgba(201, 168, 76, 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ============================================
+   CANVAS DE PARTÍCULAS (substitui pontinhos)
+============================================ */
+#particleCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================
+   FUNDO — gradiente radial, sem pontinhos
+============================================ */
+.fundo-decorativo {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fundo-decorativo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 65% 60% at 50% 52%,
+    rgba(15, 30, 66, 0.55) 0%,
+    transparent 70%
+  );
+}
+
+.fundo-decorativo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(4, 6, 14, 0.45) 0%,
+    transparent 22%,
+    transparent 78%,
+    rgba(4, 6, 14, 0.45) 100%
+  );
+}
+
+/* ============================================
+   VINHETA LATERAL
+============================================ */
+.fundo-neblina {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    transparent 45%,
+    rgba(4, 6, 14, 0.55) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================
+   CANTOS ORNAMENTAIS
+============================================ */
+.canto {
+  position: fixed;
+  width: clamp(80px, 15vw, 200px);
+  height: clamp(80px, 15vw, 200px);
+  opacity: 0.45;
+  z-index: 2;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 8px rgba(201, 168, 76, 0.35))
+    drop-shadow(0 0 18px rgba(201, 168, 76, 0.15));
+}
+.canto--tl { top: 0; left: 0; }
+.canto--tr { top: 0; right: 0; transform: scaleX(-1); }
+.canto--bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.canto--br { bottom: 0; right: 0; transform: scale(-1); }
+
+/* ============================================
+   LINHAS LATERAIS
+============================================ */
+.linha-lateral {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 40vh;
+  background: linear-gradient(to bottom, transparent, var(--dourado-vivo), transparent);
+  opacity: 0.22;
+  z-index: 1;
+  pointer-events: none;
+}
+.linha-lateral--esq { left: 32px; }
+.linha-lateral--dir { right: 32px; }
+
+/* ============================================
+   PALCO PRINCIPAL
+============================================ */
+.palco {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 48px) 16px clamp(28px, 5vw, 48px);
+}
+
+/* ============================================
+   COROA SVG
+============================================ */
+.coroa-topo {
+  width: clamp(40px, 8vw, 56px);
+  height: auto;
+  margin-bottom: 14px;
+  opacity: 0;
+  animation: surgir 1s ease forwards 0.1s;
+  filter:
+    drop-shadow(0 0 10px rgba(201, 168, 76, 0.5))
+    drop-shadow(0 0 24px rgba(201, 168, 76, 0.2));
+}
+
+/* ============================================
+   CABEÇALHO DECORATIVO
+============================================ */
+.cabecalho-deco {
+  text-align: center;
+  margin-bottom: clamp(20px, 4vw, 36px);
+  opacity: 0;
+  animation: surgir 1s ease forwards 0.3s;
+}
+
+.cabecalho-deco .linha-ouro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.cabecalho-deco .linha-ouro span {
+  display: block;
+  height: 1px;
+  width: clamp(80px, 12vw, 180px);
+  background: linear-gradient(to right, transparent, var(--dourado-vivo));
+}
+.cabecalho-deco .linha-ouro span:last-child {
+  background: linear-gradient(to left, transparent, var(--dourado-vivo));
+}
+
+.cabecalho-deco .diamante {
+  width: 8px;
+  height: 8px;
+  background: var(--dourado-vivo);
+  transform: rotate(45deg);
+}
+
+.cabecalho-deco .label-topo {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(8px, 2vw, 11px);
+  letter-spacing: clamp(2px, 1vw, 5px);
+  color: var(--dourado-vivo);
+  text-transform: uppercase;
+  opacity: 0.92;
+  transition: opacity 0.6s, letter-spacing 0.6s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 88vw;
+  text-shadow: 0 0 10px rgba(201, 168, 76, 0.3);
+}
+
+/* ============================================
+   WRAPPER DO ENVELOPE
+============================================ */
+.envelope-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0;
+  animation: surgir 1s ease forwards 0.7s;
+  user-select: none;
+}
+
+/* ============================================
+   HINT "TOQUE PARA ABRIR"
+============================================ */
+.hint-clique {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px, 3vw, 12px);
+  letter-spacing: clamp(3px, 1.5vw, 6px);
+  color: var(--dourado-claro);
+  opacity: 0;
+  margin-top: 16px;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 20px rgba(201, 168, 76, 0.55),
+    0 0 50px rgba(201, 168, 76, 0.2);
+  animation: surgir 0.8s ease forwards 1.2s;
+}
+
+.hint-clique.visivel {
+  animation: pulsar 2.4s ease-in-out infinite;
+  opacity: 0.88;
+}
+
+.envelope-wrapper.aberto .hint-clique {
+  display: none;
+}
+
+/* ============================================
+   ENVELOPE — PEÇAS
+============================================ */
+.envelope-pecas {
+  position: relative;
+  width: min(520px, 92vw);
+  height: calc(min(520px, 92vw) * 0.631);
+  flex-shrink: 0;
+  filter:
+    drop-shadow(0 10px 36px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+  transition: filter 0.4s, transform 0.4s;
+}
+
+.envelope-wrapper:not(.aberto):hover .envelope-pecas {
+  filter:
+    drop-shadow(0 18px 44px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  transform: translateY(-5px);
+}
+
+/* Respiração suave antes do clique */
+.envelope-wrapper:not(.aberto) .envelope-pecas {
+  animation: respirar 4s ease-in-out infinite 2.5s;
+}
+.envelope-wrapper:not(.aberto):hover .envelope-pecas {
+  animation: none;
+}
+
+/* ============================================
+   SHIMMER SOBRE O ENVELOPE
+============================================ */
+.envelope-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.envelope-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 45%;
+  height: 220%;
+  background: linear-gradient(
+    108deg,
+    transparent 28%,
+    rgba(255, 235, 160, 0.16) 50%,
+    transparent 72%
+  );
+  animation: shimmer-env 5s ease-in-out infinite 2.8s;
+}
+
+@keyframes shimmer-env {
+  0%        { left: -70%; opacity: 0; }
+  8%        { opacity: 1; }
+  65%       { left: 120%; opacity: 1; }
+  75%, 100% { left: 120%; opacity: 0; }
+}
+
+/* Some ao abrir */
+.envelope-wrapper.aberto .envelope-shimmer { display: none; }
+
+/* Tampa e base */
+.tampa-envelope,
+.tampa-svg {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.tampa-envelope { background-size: cover; background-position: top center; }
+
+.base-envelope,
+.base-svg {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+}
+.base-envelope { background-size: cover; background-position: center; }
+
+.envelope-wrapper.aberto .tampa-envelope,
+.envelope-wrapper.aberto .tampa-svg { display: none; }
+
+/* ============================================
+   CONVITE
+============================================ */
+.convite {
+  display: none;
+  width: min(400px, 90vw);
+  background: linear-gradient(
+    170deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    #f5f0e8 7%,
+    #ede7da 50%,
+    #e8e0cf 100%
+  );
+  border: 1px solid var(--dourado-escuro);
+  outline: 1px solid rgba(255, 255, 255, 0.28);
+  outline-offset: -6px;
+  box-shadow:
+    0 0 0 1px rgba(201, 168, 76, 0.2),
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(201, 168, 76, 0.07);
+  padding: clamp(24px, 5vw, 42px) clamp(20px, 5vw, 40px) clamp(20px, 4vw, 34px);
+  text-align: center;
+  position: relative;
+  margin-bottom: -8px;
+  z-index: 5;
+}
+
+.envelope-wrapper.aberto .convite {
+  display: block;
+  margin-bottom: -44px;
+  box-shadow:
+    0 0 0 1px rgba(201, 168, 76, 0.28),
+    0 -4px 0 0 rgba(201, 168, 76, 0.1),
+    0 32px 80px rgba(0, 0, 0, 0.75),
+    0 0 60px rgba(201, 168, 76, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.convite::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 168, 76, 0.22);
+  pointer-events: none;
+}
+
+.convite::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(201, 168, 76, 0.02) 0px,
+    rgba(201, 168, 76, 0.02) 1px,
+    transparent 1px,
+    transparent 28px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.convite > * { position: relative; z-index: 1; }
+
+.envelope-wrapper.aberto::before {
+  content: '';
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 100vw);
+  height: min(420px, 90vw);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(201, 168, 76, 0.04) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ============================================
+   CONTEÚDO DO CONVITE
+============================================ */
+.convite-ornamento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.convite-ornamento .linha {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--dourado-escuro));
+}
+.convite-ornamento .linha:last-child {
+  background: linear-gradient(to left, transparent, var(--dourado-escuro));
+}
+
+.convite-ornamento svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--dourado-vivo);
+  flex-shrink: 0;
+}
+
+.convite-subtitulo {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(8px, 2vw, 9px);
+  letter-spacing: clamp(3px, 1.2vw, 5px);
+  color: var(--dourado-escuro);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.convite-nome {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 8vw, 44px);
+  font-weight: 300;
+  font-style: italic;
+  color: #1a1208;
+  line-height: 1.1;
+  margin-bottom: 6px;
+  letter-spacing: 1.5px;
+}
+
+.convite-quinze {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(9px, 2.2vw, 11px);
+  letter-spacing: clamp(3px, 1.5vw, 6px);
+  color: var(--dourado-escuro);
+  text-transform: uppercase;
+  margin-bottom: clamp(12px, 3vw, 20px);
+}
+
+.convite-divisor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.convite-divisor span {
+  width: 40px;
+  height: 1px;
+  background: var(--dourado-escuro);
+  opacity: 0.5;
+}
+
+.convite-divisor .diam {
+  width: 5px;
+  height: 5px;
+  background: var(--dourado-vivo);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.convite-texto {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(13px, 3.5vw, 14px);
+  font-style: italic;
+  color: #3a2e1c;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.convite-detalhes {
+  background: rgba(201, 168, 76, 0.07);
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  padding: clamp(12px, 3vw, 16px) clamp(14px, 3.5vw, 20px);
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vw, 10px);
+}
+
+.detalhe-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.detalhe-label {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--dourado-escuro);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 50px;
+}
+
+.detalhe-valor {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(13px, 3.5vw, 16px);
+  color: #1a1208;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.btn-confirmar {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(9px, 2.2vw, 10px);
+  letter-spacing: clamp(2px, 1vw, 4px);
+  text-transform: uppercase;
+  color: var(--azul-profundo);
+  background: linear-gradient(
+    105deg,
+    var(--dourado-claro) 0%,
+    var(--dourado-vivo)  45%,
+    #d4b060              55%,
+    var(--dourado-claro) 100%
+  );
+  background-size: 200% 100%;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  padding: clamp(14px, 3.5vw, 15px) 24px;
+  min-height: 48px;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.2s, background-position 0.5s, box-shadow 0.2s;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 2px 12px rgba(201, 168, 76, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-confirmar:hover {
+  transform: translateY(-2px);
+  background-position: 100% 0;
+  box-shadow: 0 6px 24px rgba(201, 168, 76, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-confirmar:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(201, 168, 76, 0.2);
+}
+
+.convite-rodape {
+  margin-top: 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  font-style: italic;
+  color: rgba(58, 46, 28, 0.55);
+  letter-spacing: 1px;
+}
+
+/* ============================================
+   ANIMAÇÕES
+============================================ */
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 0.88; }
+  50%       { opacity: 0.22; }
+}
+
+@keyframes respirar {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.018); }
+}
+
+/* ============================================
+   RESPONSIVO
+============================================ */
+@media (max-width: 374px) {
+  .linha-lateral { display: none; }
+  .canto { display: none; }
+  .cabecalho-deco { margin-bottom: 16px; }
+  .envelope-pecas { width: 96vw; height: calc(96vw * 0.631); }
+  .convite { width: 94vw; padding: 20px 16px 18px; }
+  .envelope-wrapper.aberto .convite { margin-bottom: -20px; }
+  .convite::before { inset: 5px; }
+  .convite-ornamento svg { width: 18px; height: 18px; }
+  .convite-rodape { font-size: 10px; }
+  .hint-clique { font-size: 10px; letter-spacing: 3px; margin-top: 12px; }
+  body::before, body::after { display: none; }
+}
+
+@media (min-width: 375px) and (max-width: 479px) {
+  .linha-lateral { display: none; }
+  .canto { width: 65px; height: 65px; }
+  .envelope-pecas { width: 94vw; height: calc(94vw * 0.631); }
+  .convite { width: 92vw; }
+  .envelope-wrapper.aberto .convite { margin-bottom: -26px; }
+  .hint-clique { margin-top: 14px; }
+}
+
+@media (min-width: 480px) and (max-width: 767px) {
+  .linha-lateral { display: none; }
+  .canto { width: 75px; height: 75px; }
+  .envelope-pecas { width: 88vw; height: calc(88vw * 0.631); }
+  .convite { width: 86vw; }
+  .envelope-wrapper.aberto .convite { margin-bottom: -30px; }
+}
+
+@media (min-width: 768px) {
+  .linha-lateral { display: block; }
+  .envelope-wrapper.aberto .convite { margin-bottom: -40px; }
+}
+
+@media (min-width: 1024px) {
+  .envelope-pecas { width: 520px; height: calc(520px * 0.631); }
+  .convite { width: 400px; padding: 42px 40px 34px; }
+  .convite-nome   { font-size: 44px; }
+  .convite-texto  { font-size: 14px; }
+  .detalhe-valor  { font-size: 16px; }
+  .btn-confirmar  { font-size: 10px; letter-spacing: 4px; padding: 15px 32px; }
+  .canto          { width: 200px; height: 200px; }
+  .envelope-wrapper.aberto .convite { margin-bottom: -44px; }
+}
